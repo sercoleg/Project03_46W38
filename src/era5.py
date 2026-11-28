@@ -93,3 +93,31 @@ def plot_weibull(wind_speed, shape, scale, filename=None):
     else:
         plt.savefig(filename)
         plt.close()
+
+def plot_wind_rose(direction, n_sectors=12, filename=None):
+    """Plot wind rose with frequency per direction sector.
+
+    If filename is given, the figure is saved instead of shown."""
+
+    width = 360 / n_sectors
+
+    # sectors centred on 0, 30, 60... degrees
+    sector = ((direction + width /2) % 360 // width).astype(int)
+    counts = np.bincount(sector.values, minlength=n_sectors)
+    freq = counts / counts.sum()
+
+    centers = np.radians(np.arange(n_sectors) * width)
+
+    ax = plt.subplot(projection="polar")
+    ax.set_theta_zero_location("N")
+    ax.set_theta_direction(-1)
+    ax.bar(centers, freq * 100, width=np.radians(width), edgecolor="black")
+    ax.set_title("Wind rose [%]")
+
+    if filename is None:
+        plt.show()
+    else:
+        plt.savefig(filename)
+        plt.close()
+
+    return freq
