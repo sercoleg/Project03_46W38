@@ -1,6 +1,8 @@
 import glob
 import xarray as xr
 import numpy as np
+from scipy.stats import weibull_min
+import matplotlib.pyplot as plt
 
 class ERA5Data:
     """ Load and process ERA5 reanalysis data."""
@@ -65,3 +67,29 @@ def power_law(speed_ref, height_ref, height, alpha):
 
     return speed_height
 
+def fit_weibull(wind_speed):
+    """Fit a two-parameter Weibull distribution to wind speed data."""
+
+    shape, location, scale = weibull_min.fit(wind_speed.values, floc=0)
+
+    return shape, scale
+
+def plot_weibull(wind_speed, shape, scale, filename=None):
+    """Plot wind speed histogram and fitted Weibull distribution.
+
+    If filename is given, the figure is saved instead of shown."""
+
+    x = np.linspace(0, wind_speed.max().values, 200)
+    pdf = weibull_min.pdf(x, shape, loc=0, scale=scale)
+
+    plt.hist(wind_speed.values, bins=30, density=True, alpha=0.5, label="ERA5")
+    plt.plot(x, pdf, label="Weibull fit")
+    plt.xlabel("Wind speed [m/s]")
+    plt.ylabel("Probability density")
+    plt.legend()
+
+    if filename is None:
+        plt.show()
+    else:
+        plt.savefig(filename)
+        plt.close()
