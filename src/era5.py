@@ -27,6 +27,31 @@ class ERA5Data:
 
         return point
 
+    def get_wind(self, latitude, longitude, height, start_year=1997,
+                 end_year=2008):
+        """Wind speed and direction at a location and height for a period.
+
+        Speed above or below 100 m uses the power law. Direction uses the
+        100 m data for heights >= 50 m, according to project instructions"""
+
+        site = self.interpolate(latitude, longitude, start_year, end_year)
+        speed10, direction10 = uv_to_speed_direction(site.u10, site.v10)
+        speed100, direction100 = uv_to_speed_direction(site.u100, site.v100)
+
+        # ERA5 data are used directly at 10 m
+        if height == 10:
+            return speed10, direction10
+
+        alpha = calculate_shear_exponent(speed10, speed100)
+        speed = power_law(speed100, 100, height, alpha)
+
+        if height >=50:
+            direction = direction100
+        else:
+            direction = direction10
+
+        return speed, direction
+
 def uv_to_speed_direction(u,v):
     """ Convert wind components u and v to wind speed and wind meteorological
     direction."""
