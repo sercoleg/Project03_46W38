@@ -15,8 +15,8 @@ OUTPUTS = ROOT / "outputs"
 OUTPUTS.mkdir(exist_ok=True)
 
 # Site and analysis settings
-LATITUDE = 55.60
-LONGITUDE = 7.90
+LATITUDE = 55.5297  # Horns Rev 1 (55°31'47''N)
+LONGITUDE = 7.9061  # Horns Rev 1 (7°54'22"E)
 START_YEAR = 1997
 END_YEAR = 2008
 AEP_YEAR = 2005
