@@ -20,6 +20,18 @@ class ERA5Data:
     def interpolate(self, latitude, longitude, start_year=1997, end_year=2008):
         """Interpolate ERA5 data at a given location for a period of years."""
 
+        # invalid inputs management
+        if start_year > end_year:
+            raise ValueError("start_year must be less than or equal to end_year")
+
+        lat_min = float(self.data.latitude.min())
+        lat_max = float(self.data.latitude.max())
+        lon_min = float(self.data.longitude.min())
+        lon_max = float(self.data.longitude.max())
+
+        if not (lat_min <= latitude <= lat_max and lon_min <= longitude <= lon_max):
+            raise ValueError("Location is outside the ERA5 data box")
+        
         # select period before interpolating
         data_period = self.data.sel(time=slice(str(start_year), str(end_year)))
 
