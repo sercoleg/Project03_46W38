@@ -46,7 +46,7 @@ The module uses the input data provided by DTU in the `inputs` folder:
 - `NREL_Reference_5MW_126.csv`: power curve of the NREL 5 MW turbine (hub height 90 m);
 - `NREL_Reference_15MW_240.csv`: power curve of the NREL 15 MW turbine (hub height 150 m).
 
-The ERA5 grid points are located at 55.50 and 55.75 °N, and 7.75 and 8.00 °E.
+The four ERA5 grid points are the corners of a box defined by latitudes 55.50 and 55.75 °N and longitudes 7.75 and 8.00 °E.
 
 ## Methodology
 
@@ -54,14 +54,14 @@ The workflow is:
 
 1. Load and concatenate all ERA5 NetCDF4 files in time.
 2. Select the period between `start_year` and `end_year` (default 1997-2008).
-3. Interpolate u and v bilinearly at the selected location.
-4. Calculate wind speed and direction at 10 m and 100 m.
+3. Interpolate u and v bilinearly at the selected location, for each hour.
+4. Calculate hourly wind speed and direction at 10 m and 100 m.
 5. Calculate a representative shear exponent α:
    - calculate hourly α from the 10 m and 100 m wind speeds;
    - exclude hours with wind speed at 10 m below 3 m/s;
    - calculate the median of the hourly α for each calendar month;
    - calculate the mean of the twelve monthly medians.
-6. Extrapolate the 100 m wind speed to hub height with the power law.
+6. Extrapolate the hourly 100 m wind speed to hub height with the power law, using the single representative α.
 7. Fit a Weibull distribution and plot it against the wind speed histogram.
 8. Plot the wind rose.
 9. Calculate the AEP for a given year for each turbine.
@@ -69,6 +69,8 @@ The workflow is:
 u and v are interpolated before converting to speed and direction. Interpolating wind direction directly would give wrong results close to north, for example the mean of 350° and 10° is not 180°.
 
 Following the project description, the wind direction around and above 100 m is assumed equal to the direction at 100 m. In this module, the 100 m direction is used for heights from 50 m.
+
+All steps up to the Weibull fit work on the hourly time series. The Weibull distribution is fitted to the hourly wind speed at hub height for the selected period.
 
 ## Architecture
 
